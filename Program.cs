@@ -63,6 +63,7 @@ while (true)
         case ConsoleKey.D2: //website
             anyMethodCalled = true;
             WebSession.Open("https://transcendbinary.co.uk");
+	    Console.Clear();
             break;
         case ConsoleKey.D3: //contact
             anyMethodCalled = true;
