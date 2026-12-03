@@ -62,7 +62,7 @@ while (true)
             break;
         case ConsoleKey.D2: //website
             anyMethodCalled = true;
-            Process.Start(new ProcessStartInfo("https://transcendbinary.co.uk") { UseShellExecute = true });
+            WebSession.Open("https://transcendbinary.co.uk");
             break;
         case ConsoleKey.D3: //contact
             anyMethodCalled = true;
