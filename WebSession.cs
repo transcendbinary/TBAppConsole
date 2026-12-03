@@ -45,18 +45,29 @@ internal static class WebSession
                 return;
             }
 
-            // Drain both streams while xdg-open runs so it cannot block on a full pipe.
-            var stdout = launcher.StandardOutput.ReadToEndAsync();
-            var stderr = launcher.StandardError.ReadToEndAsync();
-            launcher.WaitForExit();
-            Task.WaitAll(stdout, stderr);
-
-            if (launcher.ExitCode != 0)
-                Console.WriteLine("Could not open the desktop browser. Try option 2 from a desktop session.");
+            // Reap xdg-open in the background so a slow desktop handler cannot block the menu.
+            _ = ReapDesktopLauncherAsync(launcher);
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
         {
             Console.WriteLine("Could not start xdg-open. Install a desktop URL handler to open this link.");
+        }
+    }
+
+    private static async Task ReapDesktopLauncherAsync(Process launcher)
+    {
+        using (launcher)
+        {
+            try
+            {
+                var stdout = launcher.StandardOutput.ReadToEndAsync();
+                var stderr = launcher.StandardError.ReadToEndAsync();
+                await Task.WhenAll(stdout, stderr, launcher.WaitForExitAsync());
+            }
+            catch (InvalidOperationException)
+            {
+                // The launcher may exit before its redirected streams are read.
+            }
         }
     }
 
